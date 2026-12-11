@@ -125,6 +125,7 @@ function makeItem(fields) {
     album: '',
     index: 0,
     quality: settings.quality,
+    format: '',
     status: STATUS.QUEUED,
     segDone: 0,
     segTotal: 0,
@@ -371,7 +372,9 @@ async function processItem(item) {
     }
 
     const meta = trackMeta(track, { album: item.album, index: item.index, url: item.url });
-    const baseName = formatName(settings.pattern, meta, 'm4a');
+    const format = item.format || settings.format;
+    item.format = format;
+    const baseName = formatName(settings.pattern, meta, format);
     item.filename = baseName;
 
     if (settings.skipExisting) {
@@ -411,6 +414,7 @@ async function processItem(item) {
       const cover = settings.embedCover ? await fetchCover(track, signal) : null;
       try {
         const muxed = await mux({
+          format,
           data: downloaded.data,
           copy: downloaded.candidate.codec === 'aac',
           cover,
@@ -424,7 +428,7 @@ async function processItem(item) {
             comment: meta.url,
           },
         });
-        result = { blob: muxed.blob, ext: 'm4a', warning: null };
+        result = { blob: muxed.blob, ext: muxed.ext, warning: null };
         if (settings.embedCover && !muxed.coverEmbedded) result.warning = 'nocover';
       } catch (error) {
         if (!(error instanceof ScgError) || error.code !== CODES.MUX_INIT) throw error;
@@ -479,6 +483,7 @@ function cancelItem(id) {
 function retryItem(id) {
   const item = findItem(id);
   if (!item || isActive(item.status) || controllers.has(id)) return;
+  item.format = ''; // un reintento usa el formato configurado ahora
   item.error = null;
   item.warning = null;
   item.segDone = 0;

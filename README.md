@@ -1,7 +1,8 @@
 # SC Grabber
 
 Extensión de Chrome (Manifest V3) que descarga la pista de SoundCloud abierta, o una
-playlist completa, como `.m4a` con metadatos y portada. Todo ocurre en tu navegador:
+playlist completa, como **MP3 a 320 kbps** (o `.m4a` si lo prefieres) con metadatos y
+portada. Todo ocurre en tu navegador:
 sin servidor, sin claves de terceros y sin dependencias externas en tiempo de ejecución.
 
 ## Instalación (extensión descomprimida)
@@ -22,20 +23,32 @@ Para actualizar: sustituye los archivos y pulsa el icono de recarga de la extens
 
 ## Uso
 
-- **En una pista**: botón **Descargar M4A** junto al de Like.
-- **En una playlist o álbum**: botón **Descargar playlist M4A** en la cabecera y un
+- **En una pista**: botón **Descargar MP3** junto al de Like (dice *M4A* si eliges ese
+  formato).
+- **En una playlist o álbum**: botón **Descargar playlist MP3** en la cabecera y un
   botón pequeño en cada fila para bajar pistas sueltas.
-- **Popup** (icono de la extensión): pega una URL de pista o playlist, elige calidad,
-  descarga la playlist de la pestaña activa y consulta la última descarga.
+- **Popup** (icono de la extensión): pega una URL de pista o playlist, elige formato y
+  calidad, descarga la playlist de la pestaña activa y consulta la última descarga.
 - **Panel lateral** (botón *Ver cola* del popup): progreso por pista
   (segmentos/total), cancelar, reintentar, quitar y limpiar terminadas.
-- **Opciones**: subcarpeta dentro de Descargas, patrón de nombre, segmentos en
+- **Opciones**: formato, subcarpeta dentro de Descargas, patrón de nombre, segmentos en
   paralelo, saltar existentes, incrustar portada y gestión del `client_id`.
+
+### Formato de salida
+
+| Formato | Qué hace | Cuándo elegirlo |
+| --- | --- | --- |
+| **MP3 320 kbps** (por defecto) | Codifica a MP3 CBR 320 kbps con ID3v2.3, portada incluida | Compatibilidad total: coches, reproductores antiguos, DJ software |
+| **M4A** | Copia el AAC original sin recodificar | Máxima fidelidad y archivos más pequeños |
+
+Ojo: SoundCloud emite como máximo **AAC a 160 kbps** (o MP3 a 128 kbps en pistas
+antiguas). El MP3 a 320 kbps se obtiene recodificando esa fuente, así que ocupa el doble
+pero **no suena mejor** que el original; lo que se gana es compatibilidad.
 
 Los archivos se guardan en la subcarpeta `SoundCloud` dentro de la carpeta de
 descargas de Chrome (se puede cambiar o dejar vacía en Opciones). El patrón por defecto es
-`{artist} - {title}.m4a`; variables disponibles: `{artist} {title} {album} {genre}
-{year} {date} {id} {index}`. Se sanean `\ / : * ? " < > |`, el nombre se trunca a 180
+`{artist} - {title}` y la extensión (`.mp3` / `.m4a`) se añade sola; variables
+disponibles: `{artist} {title} {album} {genre} {year} {date} {id} {index}`. Se sanean `\ / : * ? " < > |`, el nombre se trunca a 180
 caracteres y las colisiones se resuelven con sufijo ` (2)`, ` (3)`…
 
 La cola se guarda en `chrome.storage.local`: puedes cerrar la pestaña de SoundCloud o
@@ -53,16 +66,18 @@ reanuda.
 1. El content script toma los datos de la pista de la hydration del HTML (sin llamar a
    `/resolve`). Si has navegado dentro de SoundCloud y la hydration ya no corresponde
    a la URL, o si pegas una URL en el popup, se resuelve con `api-v2.soundcloud.com`.
-2. Formato, en orden estricto: AAC por HLS → MP3 progresivo → MP3 por HLS. Los dos
-   últimos se recodifican a AAC 256 kbps.
+2. Fuente, en orden estricto: AAC por HLS → MP3 progresivo → MP3 por HLS (el AAC es la
+   de mayor calidad, también para sacar MP3).
 3. El offscreen descarga los segmentos en paralelo (8 por defecto, reintentos con
-   backoff exponencial y timeout de 30 s), los concatena y los pasa a ffmpeg.wasm
-   (`-c:a copy -movflags +faststart`), con metadatos y la portada `-original`.
+   backoff exponencial y timeout de 30 s), los concatena y los pasa a ffmpeg.wasm con
+   metadatos y la portada `-original`:
+   - MP3: `-c:a libmp3lame -b:a 320k -id3v2_version 3`.
+   - M4A: `-c:a copy -movflags +faststart` (las fuentes MP3 se recodifican a AAC 256 kbps).
 4. El resultado se entrega al service worker como blob URL y se guarda con
    `chrome.downloads`.
 
-Si ffmpeg.wasm no arranca, se guarda el MP3 progresivo (o el AAC tal cual llega) y la
-cola avisa de que el archivo no es un M4A con metadatos.
+Si ffmpeg.wasm no arranca, se guarda el MP3 progresivo original (128 kbps) o el AAC tal
+cual llega, y la cola avisa de que no se ha convertido.
 
 ## Diferencias respecto a la especificación original
 

@@ -1,12 +1,12 @@
 {
   "extDescription": {
-    "message": "Descarga la pista o playlist de SoundCloud abierta como .m4a con metadatos y portada. Todo local."
+    "message": "Descarga la pista o playlist de SoundCloud abierta como MP3 320 kbps (o M4A) con metadatos y portada. Todo local."
   },
   "btnDownload": {
-    "message": "Descargar M4A"
+    "message": "Descargar $1"
   },
   "btnDownloadPlaylist": {
-    "message": "Descargar playlist M4A"
+    "message": "Descargar playlist $1"
   },
   "btnQueuing": {
     "message": "Añadiendo…"
@@ -33,7 +33,7 @@
     "message": "Descargar"
   },
   "qualityLabel": {
-    "message": "Calidad"
+    "message": "Calidad de la fuente"
   },
   "qualityBest": {
     "message": "Mejor disponible (AAC)"
@@ -81,7 +81,7 @@
     "message": "Limpiar terminadas"
   },
   "panelEmpty": {
-    "message": "La cola está vacía. Usa el botón «Descargar M4A» en SoundCloud o pega una URL en el popup."
+    "message": "La cola está vacía. Usa el botón «Descargar» en SoundCloud o pega una URL en el popup."
   },
   "panelCancel": {
     "message": "Cancelar"
@@ -108,7 +108,7 @@
     "message": "Descargando"
   },
   "st_muxing": {
-    "message": "Empaquetando M4A…"
+    "message": "Convirtiendo…"
   },
   "st_saving": {
     "message": "Guardando…"
@@ -159,7 +159,7 @@
     "message": "ffmpeg.wasm no pudo arrancar y no hay alternativa directa para esta pista."
   },
   "err_MUX": {
-    "message": "ffmpeg no pudo crear el archivo M4A."
+    "message": "ffmpeg no pudo crear el archivo de audio."
   },
   "err_DOWNLOAD": {
     "message": "Chrome interrumpió el guardado del archivo."
@@ -168,10 +168,10 @@
     "message": "Error inesperado. Reintenta."
   },
   "warn_mp3": {
-    "message": "ffmpeg.wasm no está disponible: se guardó el MP3 original, no un M4A."
+    "message": "ffmpeg.wasm no está disponible: se guardó el MP3 original de SoundCloud (128 kbps), sin convertir."
   },
   "warn_raw": {
-    "message": "ffmpeg.wasm no está disponible: se guardó el audio AAC sin metadatos ni portada."
+    "message": "ffmpeg.wasm no está disponible: se guardó el audio AAC original (.m4a) sin convertir, sin metadatos ni portada."
   },
   "warn_preview": {
     "message": "SoundCloud solo ofrece un fragmento de esta pista."
@@ -192,7 +192,7 @@
     "message": "Patrón de nombre"
   },
   "optPatternHint": {
-    "message": "Variables: {artist} {title} {album} {genre} {year} {date} {id} {index}"
+    "message": "Variables: {artist} {title} {album} {genre} {year} {date} {id} {index}. La extensión (.mp3/.m4a) se añade sola."
   },
   "optPreview": {
     "message": "Ejemplo:"
@@ -247,5 +247,17 @@
   },
   "optClientForgotten": {
     "message": "client_id borrado."
+  },
+  "formatLabel": {
+    "message": "Formato"
+  },
+  "formatMp3": {
+    "message": "MP3 320 kbps"
+  },
+  "formatM4a": {
+    "message": "M4A (AAC original, sin recodificar)"
+  },
+  "optFormatHint": {
+    "message": "SoundCloud emite como máximo AAC a 160 kbps. El MP3 se codifica a 320 kbps desde esa fuente: es compatible con todo, pero ocupa el doble sin sonar mejor. M4A guarda el audio original sin pérdida adicional."
   }
 }

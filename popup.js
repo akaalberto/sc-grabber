@@ -65,6 +65,11 @@ quality.addEventListener('change', async () => {
   await saveSettings({ ...settings, quality: quality.value });
 });
 
+$('format').addEventListener('change', async () => {
+  const settings = await loadSettings();
+  await saveSettings({ ...settings, format: $('format').value });
+});
+
 $('openPanel').addEventListener('click', async () => {
   try {
     const current = await chrome.windows.getCurrent();
@@ -113,6 +118,7 @@ async function init() {
   applyI18n();
   const settings = await loadSettings();
   quality.value = settings.quality;
+  $('format').value = settings.format;
 
   const stored = await chrome.storage.local.get([STORAGE.LAST_RESULT, STORAGE.QUEUE]);
   renderLast(stored[STORAGE.LAST_RESULT]);

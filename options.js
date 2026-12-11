@@ -4,7 +4,7 @@ import { loadSettings, saveSettings, DEFAULT_SETTINGS } from './lib/settings.js'
 import { formatName, joinPath } from './lib/naming.js';
 
 const $ = (id) => document.getElementById(id);
-const fields = ['subfolder', 'pattern', 'quality', 'concurrency', 'clientIdOverride'];
+const fields = ['subfolder', 'pattern', 'format', 'quality', 'concurrency', 'clientIdOverride'];
 const checks = ['skipExisting', 'embedCover'];
 
 const SAMPLE = {
@@ -32,7 +32,7 @@ function collect() {
 }
 
 function renderPreview() {
-  const name = formatName($('pattern').value, SAMPLE, 'm4a');
+  const name = formatName($('pattern').value, SAMPLE, $('format').value);
   $('preview').textContent = `${t('optPreview')} ${joinPath($('subfolder').value, name)}`;
 }
 
@@ -73,6 +73,7 @@ $('forget').addEventListener('click', async () => {
 
 $('pattern').addEventListener('input', renderPreview);
 $('subfolder').addEventListener('input', renderPreview);
+$('format').addEventListener('change', renderPreview);
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && changes[STORAGE.CLIENT_ID]) renderCachedId();

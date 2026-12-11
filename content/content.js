@@ -1,5 +1,5 @@
 // Content script (mundo aislado, script clásico): lee window.__sc_hydration del HTML,
-// inyecta el botón "Descargar M4A" junto al de Like y envía la orden al service worker.
+// inyecta el botón "Descargar MP3/M4A" junto al de Like y envía la orden al service worker.
 (() => {
   const HOST_CLASS = 'scg-host';
   const MARK = 'data-scg';
@@ -8,13 +8,18 @@
   for (const stale of document.querySelectorAll(`.${HOST_CLASS}`)) stale.remove();
   for (const marked of document.querySelectorAll(`[${MARK}]`)) marked.removeAttribute(MARK);
 
-  const t = (key) => {
+  const t = (key, substitutions) => {
     try {
-      return chrome.i18n.getMessage(key) || key;
+      return chrome.i18n.getMessage(key, substitutions) || key;
     } catch (error) {
       return key;
     }
   };
+
+  // Formato de salida configurado: solo cambia la etiqueta del botón.
+  let outputFormat = 'mp3';
+  const formatLabel = () => (outputFormat === 'm4a' ? 'M4A' : 'MP3');
+  const readFormat = (settings) => (settings && settings.format === 'm4a' ? 'm4a' : 'mp3');
 
   // ------------------------------------------------------------ hydration
 
@@ -210,14 +215,14 @@
       // Cabecera de la página de pista o de playlist.
       like: '.listenEngagement .soundActions .sc-button-like, .listenEngagement .sc-button-like',
       compact: false,
-      label: () => (isSetPage() ? t('btnDownloadPlaylist') : t('btnDownload')),
+      label: () => (isSetPage() ? t('btnDownloadPlaylist', [formatLabel()]) : t('btnDownload', [formatLabel()])),
       url: () => pageUrl(),
     },
     {
       // Filas de una playlist.
       like: '.trackList__item .sc-button-like',
       compact: true,
-      label: () => t('btnDownload'),
+      label: () => t('btnDownload', [formatLabel()]),
       url: (like) => {
         const row = like.closest('.trackList__item');
         return row ? hrefOf(row, ['a.trackItem__trackTitle', '.trackItem__content a[href]']) : '';
@@ -227,7 +232,7 @@
       // Listas genéricas (stream, búsqueda, perfil).
       like: '.soundList__item .sc-button-like, .searchList__item .sc-button-like, .userStreamItem .sc-button-like',
       compact: true,
-      label: () => t('btnDownload'),
+      label: () => t('btnDownload', [formatLabel()]),
       url: (like) => {
         const item = like.closest('.soundList__item, .searchList__item, .userStreamItem');
         return item ? hrefOf(item, ['a.soundTitle__title', 'a.sc-link-primary[href]']) : '';
@@ -267,9 +272,39 @@
     }, 250);
   };
 
+  // Quita los botones y los vuelve a crear (al cambiar el formato en Opciones).
+  function rebuild() {
+    for (const host of document.querySelectorAll(`.${HOST_CLASS}`)) host.remove();
+    for (const marked of document.querySelectorAll(`[${MARK}]`)) marked.removeAttribute(MARK);
+    schedule();
+  }
+
   const observer = new MutationObserver(schedule);
-  observer.observe(document.documentElement, { childList: true, subtree: true });
-  schedule();
+
+  function start() {
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+    schedule();
+  }
+
+  try {
+    chrome.storage.local.get('settings').then(
+      (stored) => {
+        outputFormat = readFormat(stored.settings);
+        start();
+      },
+      start,
+    );
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== 'local' || !changes.settings) return;
+      const next = readFormat(changes.settings.newValue);
+      if (next !== outputFormat) {
+        outputFormat = next;
+        rebuild();
+      }
+    });
+  } catch (error) {
+    start();
+  }
 
   // El popup pide la URL/hydration de la pestaña para "playlist completa".
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {

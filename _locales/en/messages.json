@@ -1,12 +1,12 @@
 {
   "extDescription": {
-    "message": "Download the open SoundCloud track or playlist as .m4a with metadata and cover art. Fully local."
+    "message": "Download the open SoundCloud track or playlist as 320 kbps MP3 (or M4A) with metadata and cover art. Fully local."
   },
   "btnDownload": {
-    "message": "Download M4A"
+    "message": "Download $1"
   },
   "btnDownloadPlaylist": {
-    "message": "Download playlist M4A"
+    "message": "Download playlist $1"
   },
   "btnQueuing": {
     "message": "Adding…"
@@ -33,7 +33,7 @@
     "message": "Download"
   },
   "qualityLabel": {
-    "message": "Quality"
+    "message": "Source quality"
   },
   "qualityBest": {
     "message": "Best available (AAC)"
@@ -81,7 +81,7 @@
     "message": "Clear finished"
   },
   "panelEmpty": {
-    "message": "The queue is empty. Use the \"Download M4A\" button on SoundCloud or paste a URL in the popup."
+    "message": "The queue is empty. Use the \"Download\" button on SoundCloud or paste a URL in the popup."
   },
   "panelCancel": {
     "message": "Cancel"
@@ -108,7 +108,7 @@
     "message": "Downloading"
   },
   "st_muxing": {
-    "message": "Muxing M4A…"
+    "message": "Converting…"
   },
   "st_saving": {
     "message": "Saving…"
@@ -159,7 +159,7 @@
     "message": "ffmpeg.wasm could not start and there is no direct fallback for this track."
   },
   "err_MUX": {
-    "message": "ffmpeg could not create the M4A file."
+    "message": "ffmpeg could not create the audio file."
   },
   "err_DOWNLOAD": {
     "message": "Chrome interrupted saving the file."
@@ -168,10 +168,10 @@
     "message": "Unexpected error. Retry."
   },
   "warn_mp3": {
-    "message": "ffmpeg.wasm is unavailable: the original MP3 was saved, not an M4A."
+    "message": "ffmpeg.wasm is unavailable: the original SoundCloud MP3 (128 kbps) was saved without conversion."
   },
   "warn_raw": {
-    "message": "ffmpeg.wasm is unavailable: the AAC audio was saved without metadata or cover."
+    "message": "ffmpeg.wasm is unavailable: the original AAC audio (.m4a) was saved unconverted, without metadata or cover."
   },
   "warn_preview": {
     "message": "SoundCloud only offers a preview snippet of this track."
@@ -192,7 +192,7 @@
     "message": "File name pattern"
   },
   "optPatternHint": {
-    "message": "Variables: {artist} {title} {album} {genre} {year} {date} {id} {index}"
+    "message": "Variables: {artist} {title} {album} {genre} {year} {date} {id} {index}. The extension (.mp3/.m4a) is added automatically."
   },
   "optPreview": {
     "message": "Example:"
@@ -247,5 +247,17 @@
   },
   "optClientForgotten": {
     "message": "client_id forgotten."
+  },
+  "formatLabel": {
+    "message": "Format"
+  },
+  "formatMp3": {
+    "message": "MP3 320 kbps"
+  },
+  "formatM4a": {
+    "message": "M4A (original AAC, no re-encoding)"
+  },
+  "optFormatHint": {
+    "message": "SoundCloud streams at most 160 kbps AAC. The MP3 is encoded at 320 kbps from that source: it plays everywhere, but takes twice the space without sounding better. M4A keeps the original audio with no extra loss."
   }
 }
